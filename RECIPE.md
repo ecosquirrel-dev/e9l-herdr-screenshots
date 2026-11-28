@@ -12,7 +12,7 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
   the palette entry "Insert screenshot".
 - Header row: "Screenshots" in 15 px semibold `foreground`, and on the right a
   11 px `dim` hint "Enter insert · 1-9 pick · click or drag · Esc".
-- Below it, a scrollable area 450 px high with up to 12 tiles in rows of three,
+- Below it, an area 458 px high with up to 9 tiles in three rows of three,
   newest first. Each tile is 200 px wide: a 190 × 107 px thumbnail with 4 px
   rounded corners, then an 11 px label with its number (1 to 9, `dim`) and the
   file name without extension (`muted`, `foreground` when selected).
@@ -23,10 +23,9 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
   `muted`, the shortcut per platform (`Win+Shift+S or PrtScn`,
   `Cmd+Shift+3 or Cmd+Shift+4`, `PrtScn`). When the folder cannot be read, the
   error in `blocked`.
-- Footer row, 11 px: the active folder path in `dim`, truncated, and on the
+- Footer row, 11 px: the active folder path in `dim` (home shortened to `~`), truncated, and on the
   right a "Change folder…" button (1 px `border` border, 4 px radius, `muted`
   text, `hover` background on hover).
-- Note: `preview.png` predates the footer row.
 
 ## How it behaves
 
@@ -64,7 +63,7 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
 - Listing: `fs.readdir`, filtered to png, jpg, gif, webp and bmp, sorted by name
   descending (the default names on Windows, macOS and GNOME carry date and
   time, so name order is time order).
-- Thumbnails: `image()` only loads from the Herdr home, so the newest 12 are
+- Thumbnails: `image()` only loads from the Herdr home, so the newest 9 are
   copied to `data/screenshots-thumbs/` (non-word characters replaced by `_`)
   with `cmd /c copy /y` on Windows and `cp` elsewhere; older copies are deleted.
 - Live refresh: `watchFolder` on the folder, restarted when the folder changes
@@ -88,7 +87,7 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
   goes through `cmd`.
 - `image()` with an absolute path outside the Herdr home shows nothing.
 - The popup sizes to its content: a `flex_1` body collapses to zero height, so
-  the tile area has a fixed `h(450)`.
+  the tile area has a fixed `h(458)`, exactly three tile rows.
 - Thumbnail copies must live outside `mods/`, or every copy hot-reloads the mod.
 - Mods can only read inside the home folder; a screenshot folder on another
   drive fails with "outside every granted read root".

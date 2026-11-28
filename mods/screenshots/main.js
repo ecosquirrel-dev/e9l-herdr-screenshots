@@ -11,11 +11,11 @@ import { v_flex, h_flex } from "gpui-base";
 import { home, appHome, focused, exec, run, notify, theme, props, closeOverlay, checking, watchFolder, pickFolder, window } from "herdr";
 import * as fs from "fs/promises";
 
-// Tiles shown: three rows of three fit the popup, the rest scroll.
-const LIMIT = 12;
+// Nine tiles, one per number key 1-9, in three rows of three.
+const LIMIT = 9;
 const COLS = 3;
-// Room for three tile rows (107px thumbnail plus label and padding each).
-const BODY_HEIGHT = 450;
+// Exactly three tile rows (about 146px each) plus the two 8px gaps.
+const BODY_HEIGHT = 458;
 const IMAGE = /\.(png|jpe?g|gif|webp|bmp)$/i;
 // image() only loads from the app home, so thumbnails are copied there.
 // Outside mods/ so the copies never hot-reload the mod; names without spaces.
@@ -102,6 +102,13 @@ export default class Screenshots extends View {
 
   join(...parts) {
     return parts.join(this.os.sep);
+  }
+
+  // The folder for display, home shortened to "~".
+  shortDir() {
+    const h = home();
+    if (!this.dir) return "";
+    return this.dir.startsWith(h) ? `~${this.dir.slice(h.length)}` : this.dir;
   }
 
   async defaultFolder() {
@@ -241,7 +248,7 @@ export default class Screenshots extends View {
       .child(div().id("shots-body").h(BODY_HEIGHT).overflow_y_scrollbar().child(body))
       .child(
         h_flex().items_center().gap(8).text_size(11)
-          .child(div().flex_1().truncate().text_color(t.dim).child(this.dir ?? ""))
+          .child(div().flex_1().truncate().text_color(t.dim).child(this.shortDir()))
           .child(
             div().id("change-folder").px(8).py(2).rounded(4).border_1().border_color(t.border)
               .text_color(t.muted).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground))
