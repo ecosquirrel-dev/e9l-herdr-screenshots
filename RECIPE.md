@@ -19,8 +19,14 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
 - Tiles have a 1 px `border` border on `surface`; the selected tile has an
   `accent` border on `selected`, hovered tiles turn `hover`. The popup uses
   `popover` as background, so it follows the theme.
-- With no screenshots: "No screenshots yet. Win+Shift+S or PrtScn saves them
-  here." in `muted`. When the folder cannot be read, the error in `blocked`.
+- With no screenshots: "No screenshots yet. <shortcut> saves them here." in
+  `muted`, the shortcut per platform (`Win+Shift+S or PrtScn`,
+  `Cmd+Shift+3 or Cmd+Shift+4`, `PrtScn`). When the folder cannot be read, the
+  error in `blocked`.
+- Footer row, 11 px: the active folder path in `dim`, truncated, and on the
+  right a "Change folder…" button (1 px `border` border, 4 px radius, `muted`
+  text, `hover` background on hover).
+- Note: `preview.png` predates the footer row.
 
 ## How it behaves
 
@@ -35,6 +41,9 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
 - Dragging a tile onto any terminal works too, including remote ones.
 - A screenshot taken while the popup is open appears at once.
 - With no terminal focused, a warning toast says so.
+- "Change folder…" opens the system folder picker; the chosen folder loads at
+  once and is remembered for the next opening.
+- A failed clipboard command shows an error toast with its output.
 - Agent status plays no part.
 
 ## Built from
@@ -43,16 +52,30 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
   `mod.json` overlay (`kind: "popup"`, `at: "top"`, `offset: 40`, 660 × 520) and
   bound in `keys.json` as `"ctrl-shift-s": "mod.open:screenshots"`. `mod.json`
   also adds the palette entry.
-- Folder: `home()` + `Pictures\Screenshots`, listed with `fs.readdir`, filtered
-  to png, jpg, gif, webp and bmp, sorted by name descending (Windows names
-  screenshots `Screenshot YYYY-MM-DD HHMMSS.png`, so name order is time order).
+- Platform: `window().platform`; during `herdr-app check` `window()` is null,
+  so the shape of `home()` decides (a backslash is Windows, `/Users/` macOS).
+  One table holds per platform the path separator, the empty-state shortcut,
+  the default folders, the copy command and the clipboard command.
+- Folder: the one stored in `localStorage` (`"folder"`), else the first
+  existing default. Windows `~\Pictures\Screenshots`; macOS the output of
+  `defaults read com.apple.screencapture location` (with `~` expanded), else
+  `~/Desktop`; Linux `~/Pictures/Screenshots`, else `~/Pictures`.
+  `pickFolder({prompt})` changes and stores it.
+- Listing: `fs.readdir`, filtered to png, jpg, gif, webp and bmp, sorted by name
+  descending (the default names on Windows, macOS and GNOME carry date and
+  time, so name order is time order).
 - Thumbnails: `image()` only loads from the Herdr home, so the newest 12 are
-  copied to `data/screenshots-thumbs/` (spaces replaced by `_`) with
-  `exec("cmd", ["/c", "copy", "/y", src, dst])`; older copies are deleted.
-- Live refresh: `watchFolder` on the screenshot folder, cancelled in `close()`.
-- Insert: `exec("powershell", [..., "Set-Clipboard -LiteralPath '<file>'"])`
-  puts the file on the clipboard as a file, then `run("pane.focus", {terminal})`
-  and `run("terminal.paste", {})`.
+  copied to `data/screenshots-thumbs/` (non-word characters replaced by `_`)
+  with `cmd /c copy /y` on Windows and `cp` elsewhere; older copies are deleted.
+- Live refresh: `watchFolder` on the folder, restarted when the folder changes
+  and cancelled in `close()`.
+- Insert puts the file on the clipboard as a file, then runs
+  `run("pane.focus", {terminal})` and `run("terminal.paste", {})`:
+  - Windows: `powershell -Command "Set-Clipboard -LiteralPath '<file>'"`.
+  - macOS: `osascript` with `set the clipboard to (POSIX file (item 1 of argv))`.
+  - Linux: `sh -c` piping `file://<encoded path>` as `text/uri-list` into
+    `wl-copy` when `WAYLAND_DISPLAY` is set, else `xclip -selection clipboard`,
+    output silenced so `exec` returns while the tool keeps owning the clipboard.
 - Drag: `.drag_paths([path])` on each tile.
 - Keyboard: `cx.focus_handle()`, `track_focus`, `on_key_down`.
 
@@ -69,8 +92,13 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
 - Thumbnail copies must live outside `mods/`, or every copy hot-reloads the mod.
 - Mods can only read inside the home folder; a screenshot folder on another
   drive fails with "outside every granted read root".
-- Windows only (`cmd`, `powershell`, the Windows screenshot folder). A OneDrive
-  redirected Pictures folder needs the path in `init` changed.
+- Only Windows is tested. On macOS and Linux it is unproven that
+  `terminal.paste` treats the `osascript` file reference or the `text/uri-list`
+  clipboard as a dropped file.
+- Linux needs `wl-clipboard` or `xclip` for click and Enter; drag works without.
+- Single backslashes in a JS string literal are escapes (`"D:\vscode"` holds a
+  vertical tab); build Windows paths with `join`.
+- Whether the popup survives the system folder picker taking focus is untested.
 
 ## Done when
 
@@ -81,3 +109,7 @@ handing screenshots to Claude Code and other agents without leaving Herdr.
   submitting.
 - Taking a screenshot with the popup open adds it at the top.
 - Dragging a tile onto a terminal on another machine copies the file there.
+- "Change folder…" switches the tiles to the picked folder, and reopening the
+  popup shows that folder again.
+- On macOS and Linux, the default folder appears in the footer and Enter
+  inserts the path.
