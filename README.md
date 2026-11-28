@@ -1,4 +1,4 @@
-# herdr-screenshots
+# e9l-herdr-screenshots
 
 A [Herdr](https://herdr.dev) mod that puts your newest screenshots one key away.
 Press `ctrl-shift-s`, pick a screenshot, and it lands in the focused terminal,
@@ -39,7 +39,7 @@ welcome as issues.
 
 Ask your agent inside Herdr:
 
-> Add this mod: herdr.dev/mods/ecosquirrel-dev/herdr-screenshots
+> Add this mod: herdr.dev/mods/ecosquirrel-dev/e9l-herdr-screenshots
 
 Or by hand:
 
