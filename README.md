@@ -1,6 +1,6 @@
 <div align="center">
 
-# e9l-herdr-screenshots
+# e9l Screenshots
 
 **Your newest screenshots, one key away from your coding agent.**
 

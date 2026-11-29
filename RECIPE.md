@@ -1,4 +1,4 @@
-# Screenshots
+# e9l Screenshots
 
 A popup that shows your newest screenshots as thumbnails and drops the one you
 pick into the focused terminal, the way dragging the file there would. Built for

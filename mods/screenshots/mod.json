@@ -1,6 +1,6 @@
 {
   "place": "none",
-  "title": "Screenshots",
+  "title": "e9l Screenshots",
   "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 660, "height": 520 },
   "palette": [{ "title": "Insert screenshot", "command": "mod.open", "args": { "name": "screenshots" }, "words": "image picture paste claude" }]
 }
